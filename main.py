@@ -1,28 +1,55 @@
-#!/usr/bin/env python3
-"""Cat's Out-of-Office entry, variant 3.
+"""Out of office notice, written by the cat who stayed home.
 
-The angle is the emergency contact: with the owner on vacation,
-the only reliable responder in the house is the automatic feeder,
-while the cat contributes direct eye contact and no help at all.
-Writes one deterministic line to /output/entry.txt.
+The joke rests on a small reversal of responsibility. A normal
+auto reply names a colleague who can actually help. This one
+names a kitchen appliance with a timer, because from the cat's
+point of view the feeder is the only household member with a
+reliable schedule. The cat, meanwhile, offers the one service
+it has always offered: watching, closely, and helping not at
+all. That contrast between the feeder's punctuality and the
+cat's serene uselessness is the whole gag, so the code keeps
+the sentence in pieces and assembles it in order.
 """
 
-import os
-
-ENTRY = (
-    "My human is on vacation. For emergencies, contact the automatic "
-    "feeder: it responds at 6 a.m. sharp, while I maintain direct "
-    "eye contact and do absolutely nothing."
-)
+from pathlib import Path
 
 
-def main() -> None:
-    """Write the single entry line, creating /output if needed."""
-    assert 1 <= len(ENTRY) <= 200
-    assert ENTRY.strip()
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
-        handle.write(ENTRY)
+class CatOutOfOffice:
+    """Assemble and deliver the cat's vacation auto reply."""
+
+    CLAUSES = (
+        "My human is on vacation.",
+        "For emergencies, contact the automatic feeder:",
+        "it responds at 6 a.m. sharp,",
+        "while I maintain direct eye contact",
+        "and do absolutely nothing.",
+    )
+
+    OUTPUT_PATH = Path("/output/entry.txt")
+    EXPECTED_LENGTH = 163
+
+    @classmethod
+    def compose(cls):
+        """Join the clauses into the single finished sentence."""
+        opening = " ".join(cls.CLAUSES[:2])
+        closing = " ".join(cls.CLAUSES[2:])
+        sentence = opening + " " + closing
+        return sentence
+
+    @classmethod
+    def deliver(cls):
+        """Write the sentence to the output file, creating dirs."""
+        message = cls.compose()
+        assert len(message) == cls.EXPECTED_LENGTH, len(message)
+        folder = cls.OUTPUT_PATH.parent
+        folder.mkdir(parents=True, exist_ok=True)
+        cls.OUTPUT_PATH.write_text(message + "\n", encoding="utf-8")
+        return message
+
+
+def main():
+    """Entry point required by the kit harness."""
+    CatOutOfOffice.deliver()
 
 
 if __name__ == "__main__":
